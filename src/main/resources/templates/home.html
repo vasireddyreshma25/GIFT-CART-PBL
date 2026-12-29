@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <!-- Hero Banner -->
+    <section class="gc-hero mb-5 shadow-lg">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-7">
+                <span class="badge bg-white text-purple rounded-pill px-3 py-2 mb-3 fw-semibold">
+                    <i class="bi bi-stars me-1"></i> Smart Coupon Comparison Engine
+                </span>
+                <h1 class="display-5 fw-bold mb-3">Shop Smarter. Save Maximum on Every Cart.</h1>
+                <p class="lead text-white-50 mb-4">
+                    Discover verified coupons, check real-time eligibility, compare multiple discounts automatically,
+                    and apply the highest-saving offer with one click.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a th:href="@{/products}" class="btn btn-light text-purple fw-bold btn-lg rounded-3 px-4">
+                        <i class="bi bi-bag-fill me-2"></i>Browse Products
+                    </a>
+                    <a th:href="@{/coupons/compare}" class="btn btn-outline-light btn-lg rounded-3 px-4">
+                        <i class="bi bi-lightning-charge-fill me-2"></i>Compare Coupons
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="bg-white text-dark rounded-4 p-4 shadow">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-purple"><i class="bi bi-calculator me-1"></i>Live Smart Example</span>
+                        <span class="badge bg-purple-soft">Cart = ₹2,000</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom small">
+                        <span><code>SAVE10</code> (10% Off)</span>
+                        <span class="text-muted">Saves ₹200</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom small">
+                        <span><code>FLAT300</code> (₹300 Flat)</span>
+                        <span class="text-muted">Saves ₹300</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 rounded-3 bg-purple-soft px-2 mt-2 fw-bold text-purple">
+                        <span><code>MEGA20</code> (20% Off) <span class="badge bg-success ms-1">BEST</span></span>
+                        <span>Saves ₹400!</span>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <a th:href="@{/coupons/compare(simTotal=2000)}" class="btn btn-purple btn-sm w-100">
+                            Try Interactive Smart Comparison
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0"><i class="bi bi-grid-fill text-purple me-2"></i>Shop by Category</h3>
+            <a th:href="@{/products}" class="text-purple text-decoration-none fw-semibold">View All <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg" th:each="cat : ${categories}">
+                <a th:href="@{/products(categoryId=${cat.id})}" class="text-decoration-none">
+                    <div class="gc-card gc-card-hover p-3 text-center h-100">
+                        <div class="stat-icon mx-auto mb-2">
+                            <i class="bi" th:classappend="${cat.iconClass != null ? cat.iconClass : 'bi-tag'}"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1" th:text="${cat.name}">Category</h6>
+                        <small class="text-muted d-block" th:text="${cat.description}">Desc</small>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hot Active Coupons -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0"><i class="bi bi-ticket-perforated-fill text-purple me-2"></i>Trending Verified Coupons</h3>
+            <a th:href="@{/coupons}" class="text-purple text-decoration-none fw-semibold">All Coupons <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-4" th:each="c, iter : ${topCoupons}" th:if="${iter.index < 6}">
+                <div class="coupon-ticket p-3 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="coupon-code-pill" th:text="${c.code}">MEGA20</span>
+                            <span class="badge bg-purple-soft fw-bold px-2 py-1" th:text="${c.discountLabel}">20% OFF</span>
+                        </div>
+                        <h6 class="fw-bold mb-1" th:text="${c.name}">Coupon Name</h6>
+                        <p class="text-muted small mb-2" th:text="${c.description}">Description</p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+                        <span class="text-muted">
+                            Min ₹<span th:text="${c.minPurchaseAmount.stripTrailingZeros().toPlainString()}">500</span>
+                            &bull; Exp: <span th:text="${c.expiryDate}">2026-12-30</span>
+                        </span>
+                        <button type="button" class="btn btn-outline-purple btn-sm"
+                                th:attr="onclick=|copyCouponCode('${c.code}', this)|">
+                            <i class="bi bi-clipboard"></i> Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0"><i class="bi bi-bag-heart-fill text-purple me-2"></i>Featured Products</h3>
+            <a th:href="@{/products}" class="text-purple text-decoration-none fw-semibold">Shop All <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3" th:each="p : ${featuredProducts}">
+                <div class="gc-card gc-card-hover p-3 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="product-img-wrap mb-3">
+                            <img th:src="@{${p.imageUrl}}" th:alt="${p.name}">
+                        </div>
+                        <span class="badge bg-purple-soft mb-2" th:text="${p.category.name}">Category</span>
+                        <h6 class="fw-bold mb-1">
+                            <a th:href="@{/products/{id}(id=${p.id})}" class="text-decoration-none text-dark" th:text="${p.name}">Product</a>
+                        </h6>
+                        <p class="text-muted small mb-3" th:text="${#strings.abbreviate(p.description, 68)}">Desc</p>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fs-5 fw-bold text-purple">₹<span th:text="${#numbers.formatDecimal(p.price, 1, 2)}">1999.00</span></span>
+                            <small class="text-success fw-semibold" th:if="${p.stockQuantity > 0}">In Stock</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a th:href="@{/products/{id}(id=${p.id})}" class="btn btn-outline-purple btn-sm flex-grow-1">Details</a>
+                            <form th:action="@{/cart/add}" method="post" class="flex-grow-1">
+                                <input type="hidden" name="productId" th:value="${p.id}">
+                                <input type="hidden" name="redirect" value="/cart">
+                                <button type="submit" class="btn btn-purple btn-sm w-100">
+                                    <i class="bi bi-cart-plus"></i> Add
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

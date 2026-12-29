@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Coupon' : 'Add Coupon')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-tag-fill text-purple me-2"></i>
+            <span th:text="${isEdit} ? 'Update Coupon Details' : 'Create New Discount Coupon'">Add Coupon</span>
+        </h2>
+        <a th:href="@{/admin/coupons}" class="btn btn-outline-purple"><i class="bi bi-arrow-left me-1"></i>Manage Coupons</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="gc-card p-4 p-md-5">
+                <form th:action="@{/admin/coupons/save}" th:object="${couponForm}" method="post">
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Coupon Code *</label>
+                            <input type="text" class="form-control text-uppercase" th:field="*{code}" placeholder="e.g., DIWALI25" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Coupon Name *</label>
+                            <input type="text" class="form-control" th:field="*{name}" placeholder="e.g., Diwali Special 25% Off" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea class="form-control" rows="2" th:field="*{description}" placeholder="Short summary of terms &amp; offer"></textarea>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Discount Type *</label>
+                            <select id="discountType" class="form-select" th:field="*{discountType}" onchange="toggleDiscountFields()">
+                                <option value="PERCENTAGE">Percentage (%)</option>
+                                <option value="FLAT">Flat Amount (₹)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4" id="percentageGroup">
+                            <label class="form-label fw-semibold">Discount Percentage (%) *</label>
+                            <input type="number" step="0.01" min="0" max="95" class="form-control" th:field="*{discountPercentage}">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('discountPercentage')}" th:errors="*{discountPercentage}"></div>
+                        </div>
+                        <div class="col-md-4" id="flatGroup" style="display:none;">
+                            <label class="form-label fw-semibold">Flat Discount Amount (₹) *</label>
+                            <input type="number" step="0.01" min="0" class="form-control" th:field="*{flatDiscountAmount}">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('flatDiscountAmount')}" th:errors="*{flatDiscountAmount}"></div>
+                        </div>
+                        <div class="col-md-4" id="maxDiscountGroup">
+                            <label class="form-label fw-semibold">Max Discount Cap (₹)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" th:field="*{maxDiscountAmount}" placeholder="Optional cap">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Min Purchase Amount (₹) *</label>
+                            <input type="number" step="0.01" min="0" class="form-control" th:field="*{minPurchaseAmount}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Applicable Category</label>
+                            <select class="form-select" th:field="*{applicableCategoryId}">
+                                <option value="">All Categories (Sitewide)</option>
+                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Usage Limit *</label>
+                            <input type="number" min="1" class="form-control" th:field="*{usageLimit}" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Start Date *</label>
+                            <input type="date" class="form-control" th:field="*{startDate}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Expiry Date *</label>
+                            <input type="date" class="form-control" th:field="*{expiryDate}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Status &amp; Verification</label>
+                            <select class="form-select mb-2" th:field="*{status}">
+                                <option value="ACTIVE">ACTIVE</option>
+                                <option value="INACTIVE">INACTIVE</option>
+                                <option value="EXPIRED">EXPIRED</option>
+                            </select>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" th:field="*{verified}" id="verifiedCheck">
+                                <label class="form-check-label small fw-semibold" for="verifiedCheck">Verified Coupon Info</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-purple btn-lg px-4">
+                            <i class="bi bi-check-circle me-1"></i>
+                            <span th:text="${isEdit} ? 'Update Coupon' : 'Create Coupon'">Save Coupon</span>
+                        </button>
+                        <a th:href="@{/admin/coupons}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

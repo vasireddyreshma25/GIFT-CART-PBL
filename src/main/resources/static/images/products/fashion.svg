@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+  <rect width="240" height="180" rx="18" fill="#f5f3ff"/>
+  <path d="M75 55 L95 40 L110 52 C115 56 125 56 130 52 L145 40 L165 55 L155 78 L145 72 L145 135 L95 135 L95 72 L85 78 Z" fill="#7c3aed"/>
+  <circle cx="120" cy="88" r="14" fill="#ede9fe"/>
+  <text x="120" y="162" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#4c1d95" text-anchor="middle">FASHION &amp; STYLE</text>
+</svg>

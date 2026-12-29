@@ -1,0 +1,216 @@
+:root {
+    --gc-purple-900: #3b0764;
+    --gc-purple-800: #4c1d95;
+    --gc-purple-700: #5b21b6;
+    --gc-purple-600: #6d28d9;
+    --gc-purple-500: #7c3aed;
+    --gc-purple-100: #ede9fe;
+    --gc-purple-50: #f5f3ff;
+    --gc-surface: #ffffff;
+    --gc-bg: #faf8ff;
+    --gc-text: #1e1b4b;
+    --gc-muted: #64748b;
+    --gc-border: #e9d5ff;
+}
+
+body {
+    background-color: var(--gc-bg);
+    color: var(--gc-text);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Navbar */
+.gc-navbar {
+    background: linear-gradient(135deg, var(--gc-purple-800) 0%, var(--gc-purple-600) 100%);
+    box-shadow: 0 4px 20px rgba(91, 33, 182, 0.18);
+}
+
+.gc-navbar .navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: #ffffff !important;
+}
+
+.gc-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.88) !important;
+    font-weight: 500;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.gc-navbar .nav-link:hover,
+.gc-navbar .nav-link.active {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Buttons */
+.btn-purple {
+    background: linear-gradient(135deg, var(--gc-purple-600), var(--gc-purple-500));
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.65rem;
+    padding: 0.55rem 1.25rem;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-purple:hover, .btn-purple:focus {
+    background: linear-gradient(135deg, var(--gc-purple-700), var(--gc-purple-600));
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(109, 40, 217, 0.28);
+}
+
+.btn-outline-purple {
+    border: 1.5px solid var(--gc-purple-600);
+    color: var(--gc-purple-700);
+    background-color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.65rem;
+    transition: all 0.15s ease;
+}
+
+.btn-outline-purple:hover {
+    background-color: var(--gc-purple-50);
+    color: var(--gc-purple-800);
+    border-color: var(--gc-purple-700);
+}
+
+/* Cards */
+.gc-card {
+    background: var(--gc-surface);
+    border: 1px solid var(--gc-border);
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(76, 29, 149, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gc-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(76, 29, 149, 0.12);
+}
+
+/* Hero Section */
+.gc-hero {
+    background: linear-gradient(135deg, var(--gc-purple-900) 0%, var(--gc-purple-700) 55%, var(--gc-purple-500) 100%);
+    color: #ffffff;
+    border-radius: 1.25rem;
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.gc-hero::after {
+    content: "";
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+    top: -80px;
+    right: -60px;
+    pointer-events: none;
+}
+
+/* Coupon Ticket Styling */
+.coupon-ticket {
+    background: #ffffff;
+    border: 2px dashed var(--gc-purple-500);
+    border-radius: 1rem;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.coupon-ticket:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(109, 40, 217, 0.12);
+}
+
+.coupon-ticket-best {
+    border: 2.5px solid var(--gc-purple-600);
+    background: linear-gradient(180deg, #faf5ff 0%, #ffffff 45%);
+    box-shadow: 0 10px 30px rgba(109, 40, 217, 0.18);
+}
+
+.coupon-code-pill {
+    display: inline-block;
+    background-color: var(--gc-purple-100);
+    color: var(--gc-purple-800);
+    border: 1px dashed var(--gc-purple-500);
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 0.3rem 0.75rem;
+    border-radius: 0.5rem;
+}
+
+.bg-purple-soft {
+    background-color: var(--gc-purple-50) !important;
+    color: var(--gc-purple-800) !important;
+}
+
+.text-purple {
+    color: var(--gc-purple-700) !important;
+}
+
+/* Product Image Box */
+.product-img-wrap {
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+    border-radius: 0.85rem;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+}
+
+.product-img-wrap img {
+    max-height: 160px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/* Stat Cards */
+.stat-card {
+    border-left: 4px solid var(--gc-purple-600);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    background-color: var(--gc-purple-100);
+    color: var(--gc-purple-700);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+/* Expiry Warning Banner */
+.expiry-banner {
+    background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 100%);
+    border-left: 4px solid #d97706;
+    color: #78350f;
+}
+
+/* Footer */
+.gc-footer {
+    background-color: var(--gc-purple-900);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.table thead th {
+    background-color: var(--gc-purple-50);
+    color: var(--gc-purple-900);
+    font-weight: 600;
+    border-bottom: 2px solid var(--gc-border);
+}

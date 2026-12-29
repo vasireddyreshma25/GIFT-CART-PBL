@@ -1,0 +1,22 @@
+# Build outputs
+target/
+*.jar
+*.war
+*.ear
+
+# Logs and local H2 runtime database
+logs/
+data/
+*.log
+*.mv.db
+*.trace.db
+
+# IDE & OS files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db

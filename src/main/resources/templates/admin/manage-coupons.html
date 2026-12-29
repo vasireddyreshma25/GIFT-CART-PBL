@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Coupons')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-tags-fill text-purple me-2"></i>Manage Coupons</h2>
+            <p class="text-muted mb-0">Verify, activate/deactivate, edit, or delete expired coupons.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <form th:action="@{/admin/coupons/delete-expired}" method="post"
+                  onsubmit="return confirm('Delete all unused expired coupons?');">
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash3 me-1"></i>Delete Expired Coupons</button>
+            </form>
+            <a th:href="@{/admin/coupons/new}" class="btn btn-purple"><i class="bi bi-plus-circle me-1"></i>Add New Coupon</a>
+        </div>
+    </div>
+
+    <div class="gc-card p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Code &amp; Name</th>
+                    <th>Discount</th>
+                    <th>Min Purchase</th>
+                    <th>Category</th>
+                    <th>Validity</th>
+                    <th>Usage</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${coupons}">
+                    <td>
+                        <span class="coupon-code-pill mb-1" th:text="${c.code}">CODE</span>
+                        <div class="small fw-semibold" th:text="${c.name}">Name</div>
+                    </td>
+                    <td>
+                        <span class="badge bg-purple-soft fw-bold" th:text="${c.discountLabel}">20% OFF</span>
+                        <div class="small text-muted" th:if="${c.maxDiscountAmount != null and c.discountType.name() == 'PERCENTAGE'}">
+                            Max ₹<span th:text="${c.maxDiscountAmount.stripTrailingZeros().toPlainString()}">500</span>
+                        </div>
+                    </td>
+                    <td>₹<span th:text="${c.minPurchaseAmount.stripTrailingZeros().toPlainString()}">500</span></td>
+                    <td>
+                        <span class="badge bg-light text-dark border"
+                              th:text="${c.applicableCategory != null ? c.applicableCategory.name : 'All Categories'}">All</span>
+                    </td>
+                    <td class="small">
+                        <div>Start: <span th:text="${c.startDate}">2026-01-01</span></div>
+                        <div th:classappend="${c.isExpiringSoon(5)} ? 'text-danger fw-bold' : ''">
+                            Exp: <span th:text="${c.expiryDate}">2026-12-31</span>
+                        </div>
+                    </td>
+                    <td class="small">
+                        <strong th:text="${c.usedCount}">0</strong> / <span th:text="${c.usageLimit}">100</span>
+                    </td>
+                    <td>
+                        <span class="badge d-block mb-1"
+                              th:classappend="${c.status.name() == 'ACTIVE' ? 'bg-success' : (c.status.name() == 'EXPIRED' ? 'bg-danger' : 'bg-secondary')}"
+                              th:text="${c.status}">ACTIVE</span>
+                        <span th:if="${c.verified}" class="badge bg-info-subtle text-info">Verified</span>
+                        <span th:if="${!c.verified}" class="badge bg-warning text-dark">Unverified</span>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            <form th:if="${!c.verified}" th:action="@{/admin/coupons/verify/{id}(id=${c.id})}" method="post">
+                                <button type="submit" class="btn btn-success btn-sm" title="Verify Coupon">Verify</button>
+                            </form>
+                            <a th:href="@{/admin/coupons/edit/{id}(id=${c.id})}" class="btn btn-outline-purple btn-sm" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/admin/coupons/toggle/{id}(id=${c.id})}" method="post">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm" title="Toggle Active/Inactive">
+                                    <i class="bi bi-power"></i>
+                                </button>
+                            </form>
+                            <form th:action="@{/admin/coupons/delete/{id}(id=${c.id})}" method="post"
+                                  onsubmit="return confirm('Delete this coupon?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

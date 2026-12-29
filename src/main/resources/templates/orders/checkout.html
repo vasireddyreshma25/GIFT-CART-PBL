@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Checkout')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-bag-check-fill text-purple me-2"></i>Checkout &amp; Order Confirmation</h2>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <!-- Smart Coupon Tip if better coupon exists -->
+            <div th:if="${comparison.bestCoupon != null and (appliedEval == null or !appliedEval.valid or appliedEval.discountAmount.compareTo(comparison.maxSavings) < 0)}"
+                 class="gc-card coupon-ticket-best p-3 mb-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <span class="badge bg-success mb-1">Smart Tip: Higher Savings Available!</span>
+                        <div class="small fw-semibold">
+                            Apply <code class="text-purple fw-bold" th:text="${comparison.bestCoupon.coupon.code}">MEGA20</code>
+                            to save <strong>₹<span th:text="${#numbers.formatDecimal(comparison.maxSavings, 1, 2)}">400</span></strong>!
+                        </div>
+                    </div>
+                    <form th:action="@{/cart/apply-coupon}" method="post">
+                        <input type="hidden" name="couponCode" th:value="${comparison.bestCoupon.coupon.code}">
+                        <input type="hidden" name="redirect" value="/checkout">
+                        <button type="submit" class="btn btn-purple btn-sm">Apply Best Coupon</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Shipping & Payment Form -->
+            <div class="gc-card p-4">
+                <h5 class="fw-bold mb-3">Delivery &amp; Payment Details</h5>
+                <form th:action="@{/checkout/confirm}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Customer Name</label>
+                        <input type="text" class="form-control bg-light" th:value="${user.fullName}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Shipping Address *</label>
+                        <textarea name="shippingAddress" rows="3" class="form-control" required
+                                  placeholder="Enter complete delivery address" th:text="${user.address}"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Payment Method *</label>
+                        <select name="paymentMethod" class="form-select">
+                            <option value="UPI (GPay / PhonePe)">UPI (GPay / PhonePe / Paytm)</option>
+                            <option value="Credit / Debit Card">Credit / Debit Card</option>
+                            <option value="Net Banking">Net Banking</option>
+                            <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-purple btn-lg w-100">
+                        <i class="bi bi-check-circle-fill me-2"></i>Confirm Order (Pay ₹<span th:text="${#numbers.formatDecimal(finalTotal, 1, 2)}">1600</span>)
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-5">
+            <div class="gc-card p-4">
+                <h5 class="fw-bold mb-3">Order Summary (<span th:text="${cart.totalItemCount}">1</span> items)</h5>
+                <div class="list-group list-group-flush mb-3">
+                    <div class="list-group-item px-0 d-flex justify-content-between" th:each="item : ${cart.items}">
+                        <div>
+                            <div class="fw-semibold" th:text="${item.product.name}">Product</div>
+                            <small class="text-muted">Qty: <span th:text="${item.quantity}">1</span> &times; ₹<span th:text="${#numbers.formatDecimal(item.product.price, 1, 2)}">999</span></small>
+                        </div>
+                        <span class="fw-bold">₹<span th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)}">999</span></span>
+                    </div>
+                </div>
+
+                <!-- Quick Coupon Apply on Checkout -->
+                <form th:action="@{/cart/apply-coupon}" method="post" class="input-group input-group-sm mb-3">
+                    <input type="text" name="couponCode" class="form-control text-uppercase" placeholder="Apply coupon code">
+                    <input type="hidden" name="redirect" value="/checkout">
+                    <button type="submit" class="btn btn-outline-purple">Apply</button>
+                </form>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Original Subtotal</span>
+                    <span>₹<span th:text="${#numbers.formatDecimal(cart.subtotal, 1, 2)}">2000</span></span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 text-success">
+                    <span>
+                        Discount
+                        <span th:if="${appliedEval != null and appliedEval.valid}" class="badge bg-purple-soft ms-1" th:text="${appliedEval.coupon.code}">CODE</span>
+                    </span>
+                    <span class="fw-bold">-₹<span th:text="${appliedEval != null and appliedEval.valid ? #numbers.formatDecimal(appliedEval.discountAmount, 1, 2) : '0.00'}">0.00</span></span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fs-5 fw-bold">Total Payable</span>
+                    <span class="fs-4 fw-bold text-purple">₹<span th:text="${#numbers.formatDecimal(finalTotal, 1, 2)}">1600</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

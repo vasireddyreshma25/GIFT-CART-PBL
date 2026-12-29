@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order History')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-receipt-cutoff text-purple me-2"></i>My Order History</h2>
+            <p class="text-muted mb-0">Track your past orders, applied coupons, and total coupon discounts received.</p>
+        </div>
+        <div class="gc-card px-4 py-2 bg-purple-soft">
+            <small class="text-muted d-block">Total Discount Received</small>
+            <span class="fs-5 fw-bold text-success">₹<span th:text="${#numbers.formatDecimal(totalSavings, 1, 2)}">0.00</span></span>
+        </div>
+    </div>
+
+    <div th:if="${orders.isEmpty()}" class="gc-card p-5 text-center">
+        <i class="bi bi-bag-x fs-1 text-purple d-block mb-2"></i>
+        <h5>No orders placed yet</h5>
+        <p class="text-muted">Start shopping and apply smart coupons at checkout.</p>
+        <a th:href="@{/products}" class="btn btn-purple">Browse Products</a>
+    </div>
+
+    <div class="gc-card p-4" th:if="${!orders.isEmpty()}">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Order Number</th>
+                    <th>Date</th>
+                    <th>Original Subtotal</th>
+                    <th>Applied Coupon</th>
+                    <th>Discount</th>
+                    <th>Final Paid</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td class="fw-bold text-purple" th:text="${o.orderNumber}">GC-2026-001</td>
+                    <td class="small text-muted" th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                    <td>₹<span th:text="${#numbers.formatDecimal(o.subtotalAmount, 1, 2)}">2000</span></td>
+                    <td>
+                        <span th:if="${o.appliedCouponCode != null}" class="coupon-code-pill" th:text="${o.appliedCouponCode}">MEGA20</span>
+                        <span th:if="${o.appliedCouponCode == null}" class="text-muted small">None</span>
+                    </td>
+                    <td class="text-success fw-bold">-₹<span th:text="${#numbers.formatDecimal(o.discountAmount, 1, 2)}">400</span></td>
+                    <td class="fw-bold">₹<span th:text="${#numbers.formatDecimal(o.finalAmount, 1, 2)}">1600</span></td>
+                    <td><span class="badge bg-success" th:text="${o.status}">CONFIRMED</span></td>
+                    <td><a th:href="@{/orders/{id}(id=${o.id})}" class="btn btn-outline-purple btn-sm">Details</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

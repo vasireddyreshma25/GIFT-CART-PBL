@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <!-- Welcome Header -->
+    <div class="gc-hero py-4 px-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="fw-bold mb-1">Hello, <span th:text="${user.fullName}">Customer</span>!</h2>
+                <p class="text-white-50 mb-0">Manage your shopping cart, saved coupons, expiry alerts, and order savings.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/products}" class="btn btn-light text-purple fw-bold"><i class="bi bi-bag me-1"></i>Shop Products</a>
+                <a th:href="@{/coupons/compare}" class="btn btn-outline-light"><i class="bi bi-lightning-charge me-1"></i>Compare Coupons</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coupon Expiry Alert Banner -->
+    <div th:if="${!expiringSoonCoupons.isEmpty()}" class="expiry-banner rounded-4 p-3 mb-4 shadow-sm">
+        <div class="d-flex align-items-center gap-3 flex-wrap justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-alarm-fill fs-4 text-warning"></i>
+                <div>
+                    <strong class="d-block">Coupon Expiry Alert!</strong>
+                    <span class="small">
+                        You have <strong th:text="${expiringSoonCoupons.size()}">1</strong> saved coupon(s) expiring within 5 days:
+                        <span th:each="sc, iter : ${expiringSoonCoupons}">
+                            <code class="fw-bold text-purple" th:text="${sc.coupon.code}">FLASH500</code>
+                            (<span th:text="${sc.coupon.daysUntilExpiry == 0 ? 'Expires Today!' : sc.coupon.daysUntilExpiry + ' days left'}">2 days left</span>)<span th:if="${!iter.last}">, </span>
+                        </span>
+                    </span>
+                </div>
+            </div>
+            <a th:href="@{/cart}" class="btn btn-warning btn-sm fw-bold">Use Before Expiry</a>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="gc-card stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted fw-semibold">Cart Items</small>
+                        <h3 class="fw-bold mb-0 text-purple" th:text="${cart.totalItemCount}">0</h3>
+                    </div>
+                    <div class="stat-icon"><i class="bi bi-cart-check"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="gc-card stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted fw-semibold">Saved Coupons</small>
+                        <h3 class="fw-bold mb-0 text-purple" th:text="${savedCoupons.size()}">0</h3>
+                    </div>
+                    <div class="stat-icon"><i class="bi bi-bookmark-heart"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="gc-card stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted fw-semibold">Total Orders</small>
+                        <h3 class="fw-bold mb-0 text-purple" th:text="${totalOrdersCount}">0</h3>
+                    </div>
+                    <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="gc-card stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted fw-semibold">Lifetime Savings</small>
+                        <h3 class="fw-bold mb-0 text-success">₹<span th:text="${#numbers.formatDecimal(totalSavings, 1, 0)}">0</span></h3>
+                    </div>
+                    <div class="stat-icon"><i class="bi bi-piggy-bank"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Saved Coupons & Smart Cart Best Pick -->
+        <div class="col-lg-7">
+            <div th:if="${comparison.bestCoupon != null}" class="gc-card coupon-ticket-best p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <span class="badge bg-success mb-2"><i class="bi bi-stars me-1"></i>Best Coupon for Your Current Cart</span>
+                        <h5 class="fw-bold mb-1">
+                            Apply <span class="coupon-code-pill" th:text="${comparison.bestCoupon.coupon.code}">MEGA20</span>
+                            to save <span class="text-success">₹<span th:text="${#numbers.formatDecimal(comparison.maxSavings, 1, 2)}">400</span></span>!
+                        </h5>
+                        <small class="text-muted">Cart Subtotal: ₹<span th:text="${#numbers.formatDecimal(comparison.cartSubtotal, 1, 2)}">2000</span> &rarr; Final: ₹<span th:text="${#numbers.formatDecimal(comparison.finalPriceWithBest, 1, 2)}">1600</span></small>
+                    </div>
+                    <form th:action="@{/cart/apply-coupon}" method="post">
+                        <input type="hidden" name="couponCode" th:value="${comparison.bestCoupon.coupon.code}">
+                        <input type="hidden" name="redirect" value="/cart">
+                        <button type="submit" class="btn btn-purple">Apply Best Coupon</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="gc-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-bookmark-star-fill text-purple me-2"></i>Your Saved Coupons</h5>
+                    <a th:href="@{/coupons}" class="btn btn-outline-purple btn-sm">Discover More</a>
+                </div>
+                <div th:if="${savedCoupons.isEmpty()}" class="text-center py-4 text-muted">
+                    <i class="bi bi-ticket-perforated fs-1 d-block mb-2 text-purple"></i>
+                    No saved coupons yet. Browse available coupons and bookmark your favorites!
+                </div>
+                <div class="row g-3" th:if="${!savedCoupons.isEmpty()}">
+                    <div class="col-md-6" th:each="sc : ${savedCoupons}">
+                        <div class="coupon-ticket p-3 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="coupon-code-pill" th:text="${sc.coupon.code}">CODE</span>
+                                <span class="badge"
+                                      th:classappend="${sc.coupon.status.name() == 'EXPIRED' ? 'bg-danger' : (sc.coupon.isExpiringSoon(5) ? 'bg-warning text-dark' : 'bg-success')}"
+                                      th:text="${sc.coupon.status.name() == 'EXPIRED' ? 'EXPIRED' : (sc.coupon.isExpiringSoon(5) ? 'Expiring Soon!' : sc.coupon.discountLabel)}">
+                                    Status
+                                </span>
+                            </div>
+                            <h6 class="fw-bold mb-1" th:text="${sc.coupon.name}">Name</h6>
+                            <small class="text-muted d-block mb-2">Expires: <strong th:text="${sc.coupon.expiryDate}">Date</strong></small>
+                            <div class="d-flex gap-2">
+                                <form th:if="${sc.coupon.status.name() == 'ACTIVE'}" th:action="@{/cart/apply-coupon}" method="post" class="flex-grow-1">
+                                    <input type="hidden" name="couponCode" th:value="${sc.coupon.code}">
+                                    <input type="hidden" name="redirect" value="/cart">
+                                    <button type="submit" class="btn btn-purple btn-sm w-100">Apply</button>
+                                </form>
+                                <form th:action="@{/coupons/unsave/{id}(id=${sc.coupon.id})}" method="post">
+                                    <input type="hidden" name="redirect" value="/customer/dashboard">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="gc-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-purple me-2"></i>Recent Orders</h5>
+                    <a th:href="@{/orders}" class="btn btn-outline-purple btn-sm">View All</a>
+                </div>
+                <div th:if="${recentOrders.isEmpty()}" class="text-center py-3 text-muted">
+                    You haven't placed any orders yet.
+                </div>
+                <div class="table-responsive" th:if="${!recentOrders.isEmpty()}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Coupon</th>
+                            <th>Discount</th>
+                            <th>Paid</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${recentOrders}">
+                            <td class="fw-semibold" th:text="${o.orderNumber}">GC-101</td>
+                            <td>
+                                <span th:if="${o.appliedCouponCode != null}" class="badge bg-purple-soft" th:text="${o.appliedCouponCode}">MEGA20</span>
+                                <span th:if="${o.appliedCouponCode == null}" class="text-muted small">None</span>
+                            </td>
+                            <td class="text-success fw-semibold">-₹<span th:text="${#numbers.formatDecimal(o.discountAmount, 1, 2)}">0</span></td>
+                            <td class="fw-bold">₹<span th:text="${#numbers.formatDecimal(o.finalAmount, 1, 2)}">1600</span></td>
+                            <td><a th:href="@{/orders/{id}(id=${o.id})}" class="btn btn-outline-purple btn-sm">View</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Settings -->
+        <div class="col-lg-5">
+            <div class="gc-card p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-gear text-purple me-2"></i>Account Profile</h5>
+                <form th:action="@{/customer/profile}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Full Name</label>
+                        <input type="text" name="fullName" class="form-control" th:value="${user.fullName}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email</label>
+                        <input type="email" class="form-control bg-light" th:value="${user.email}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Phone</label>
+                        <input type="text" name="phone" class="form-control" th:value="${user.phone}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Shipping Address</label>
+                        <textarea name="address" rows="3" class="form-control" th:text="${user.address}"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-purple w-100">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

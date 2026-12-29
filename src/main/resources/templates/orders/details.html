@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order Details')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold mb-0"><i class="bi bi-file-earmark-check-fill text-purple me-2"></i>Order Receipt</h2>
+        <a th:href="@{/orders}" class="btn btn-outline-purple"><i class="bi bi-arrow-left me-1"></i>Back to Orders</a>
+    </div>
+
+    <div class="gc-card p-4 p-md-5">
+        <div class="row g-3 border-bottom pb-3 mb-4">
+            <div class="col-md-4">
+                <small class="text-muted d-block">Order Number</small>
+                <strong class="fs-5 text-purple" th:text="${order.orderNumber}">GC-101</strong>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">Order Date</small>
+                <strong th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</strong>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">Payment &amp; Status</small>
+                <span class="badge bg-success me-1" th:text="${order.status}">CONFIRMED</span>
+                <span class="badge bg-purple-soft" th:text="${order.paymentMethod}">UPI</span>
+            </div>
+            <div class="col-12">
+                <small class="text-muted d-block">Shipping Address</small>
+                <span th:text="${order.shippingAddress}">Address</span>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3">Purchased Items</h5>
+        <div class="table-responsive mb-4">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Unit Price</th>
+                    <th>Qty</th>
+                    <th class="text-end">Line Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${order.items}">
+                    <td class="fw-semibold" th:text="${item.productName}">Product</td>
+                    <td>₹<span th:text="${#numbers.formatDecimal(item.unitPrice, 1, 2)}">999</span></td>
+                    <td th:text="${item.quantity}">1</td>
+                    <td class="text-end fw-bold">₹<span th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)}">999</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row justify-content-end">
+            <div class="col-md-5">
+                <div class="bg-purple-soft rounded-4 p-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span>₹<span th:text="${#numbers.formatDecimal(order.subtotalAmount, 1, 2)}">2000</span></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>
+                            Coupon Discount
+                            <span th:if="${order.appliedCouponCode != null}" class="badge bg-white text-purple ms-1" th:text="${order.appliedCouponCode}">CODE</span>
+                        </span>
+                        <span class="fw-bold">-₹<span th:text="${#numbers.formatDecimal(order.discountAmount, 1, 2)}">400</span></span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fs-5 fw-bold">Total Paid</span>
+                        <span class="fs-4 fw-bold text-purple">₹<span th:text="${#numbers.formatDecimal(order.finalAmount, 1, 2)}">1600</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

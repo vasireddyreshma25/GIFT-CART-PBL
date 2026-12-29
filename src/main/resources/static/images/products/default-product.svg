@@ -1,0 +1,7 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+  <rect width="240" height="180" rx="18" fill="#ede9fe"/>
+  <rect x="75" y="45" width="90" height="90" rx="16" fill="#7c3aed"/>
+  <circle cx="120" cy="90" r="24" fill="#ffffff"/>
+  <text x="120" y="96" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#6d28d9" text-anchor="middle">GC</text>
+  <text x="120" y="162" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#4c1d95" text-anchor="middle">GIFT CART ITEM</text>
+</svg>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <!-- Admin Header & Quick Nav -->
+    <div class="gc-hero py-4 px-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-white text-purple mb-2">ADMIN CONTROL CENTER</span>
+                <h2 class="fw-bold mb-1">Gift Cart Admin Dashboard</h2>
+                <p class="text-white-50 mb-0">Monitor coupons, redemptions, customers, products, and recent transactions.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/admin/coupons/new}" class="btn btn-light text-purple fw-bold"><i class="bi bi-plus-circle me-1"></i>Add Coupon</a>
+                <a th:href="@{/admin/coupons}" class="btn btn-outline-light"><i class="bi bi-tags me-1"></i>Manage Coupons</a>
+                <a th:href="@{/admin/redemptions}" class="btn btn-outline-light"><i class="bi bi-graph-up me-1"></i>Usage History</a>
+                <a th:href="@{/admin/products}" class="btn btn-outline-light"><i class="bi bi-box-seam me-1"></i>Products</a>
+                <a th:href="@{/admin/users}" class="btn btn-outline-light"><i class="bi bi-people me-1"></i>Users</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="gc-card stat-card p-3 h-100">
+                <small class="text-muted fw-semibold d-block">Total Customers</small>
+                <h3 class="fw-bold text-purple mb-0 mt-1" th:text="${stats.totalCustomers}">0</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="gc-card stat-card p-3 h-100">
+                <small class="text-muted fw-semibold d-block">Total Products</small>
+                <h3 class="fw-bold text-purple mb-0 mt-1" th:text="${stats.totalProducts}">0</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="gc-card stat-card p-3 h-100" style="border-left-color: #16a34a;">
+                <small class="text-muted fw-semibold d-block">Active Coupons</small>
+                <h3 class="fw-bold text-success mb-0 mt-1" th:text="${stats.activeCoupons}">0</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="gc-card stat-card p-3 h-100" style="border-left-color: #dc2626;">
+                <small class="text-muted fw-semibold d-block">Expired Coupons</small>
+                <h3 class="fw-bold text-danger mb-0 mt-1" th:text="${stats.expiredCoupons}">0</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="gc-card stat-card p-3 h-100">
+                <small class="text-muted fw-semibold d-block">Redemptions</small>
+                <h3 class="fw-bold text-purple mb-0 mt-1" th:text="${stats.totalRedemptions}">0</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="gc-card stat-card p-3 h-100">
+                <small class="text-muted fw-semibold d-block">Total Revenue</small>
+                <h4 class="fw-bold text-purple mb-0 mt-1">₹<span th:text="${#numbers.formatDecimal(stats.totalRevenue, 1, 0)}">0</span></h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expiring Soon Coupons Warning -->
+    <div th:if="${!expiringCoupons.isEmpty()}" class="expiry-banner rounded-4 p-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                <strong>Coupons Expiring Within 5 Days:</strong>
+                <span th:each="ec, iter : ${expiringCoupons}" class="small">
+                    <code th:text="${ec.code}">FLASH500</code> (<span th:text="${ec.expiryDate}">Date</span>)<span th:if="${!iter.last}">, </span>
+                </span>
+            </div>
+            <a th:href="@{/admin/coupons}" class="btn btn-warning btn-sm fw-bold">Review Coupons</a>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="gc-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-currency-rupee text-purple me-2"></i>Recent Transactions</h5>
+            <a th:href="@{/admin/redemptions}" class="btn btn-outline-purple btn-sm">Coupon Usage History</a>
+        </div>
+        <div th:if="${recentOrders.isEmpty()}" class="text-center py-4 text-muted">
+            No transactions recorded yet. Place a test order as a customer to see transactions here!
+        </div>
+        <div class="table-responsive" th:if="${!recentOrders.isEmpty()}">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Subtotal</th>
+                    <th>Coupon Applied</th>
+                    <th>Discount</th>
+                    <th>Final Amount</th>
+                    <th>Payment</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${recentOrders}">
+                    <td class="fw-bold text-purple" th:text="${o.orderNumber}">GC-101</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${o.user.fullName}">Customer</div>
+                        <small class="text-muted" th:text="${o.user.email}">email</small>
+                    </td>
+                    <td>₹<span th:text="${#numbers.formatDecimal(o.subtotalAmount, 1, 2)}">2000</span></td>
+                    <td>
+                        <span th:if="${o.appliedCouponCode != null}" class="coupon-code-pill" th:text="${o.appliedCouponCode}">MEGA20</span>
+                        <span th:if="${o.appliedCouponCode == null}" class="text-muted small">-</span>
+                    </td>
+                    <td class="text-success fw-bold">-₹<span th:text="${#numbers.formatDecimal(o.discountAmount, 1, 2)}">400</span></td>
+                    <td class="fw-bold">₹<span th:text="${#numbers.formatDecimal(o.finalAmount, 1, 2)}">1600</span></td>
+                    <td><span class="badge bg-purple-soft" th:text="${o.paymentMethod}">UPI</span></td>
+                    <td class="small text-muted" th:text="${#temporals.format(o.createdAt, 'dd MMM, HH:mm')}">Date</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

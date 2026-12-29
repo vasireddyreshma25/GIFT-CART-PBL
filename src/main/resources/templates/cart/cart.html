@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Shopping Cart')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h2 class="fw-bold mb-0"><i class="bi bi-cart3 text-purple me-2"></i>Your Shopping Cart</h2>
+        <div class="d-flex gap-2">
+            <a th:href="@{/products}" class="btn btn-outline-purple"><i class="bi bi-plus-circle me-1"></i>Continue Shopping</a>
+            <a th:href="@{/coupons/compare}" class="btn btn-purple"><i class="bi bi-lightning-charge me-1"></i>Smart Compare All Coupons</a>
+        </div>
+    </div>
+
+    <div th:if="${cart.items.isEmpty()}" class="gc-card p-5 text-center">
+        <i class="bi bi-cart-x fs-1 text-purple d-block mb-2"></i>
+        <h4>Your shopping cart is empty</h4>
+        <p class="text-muted mb-4">Add products to your cart to unlock smart coupon comparisons and automatic best-discount detection.</p>
+        <a th:href="@{/products}" class="btn btn-purple btn-lg">Browse Products</a>
+    </div>
+
+    <div class="row g-4" th:if="${!cart.items.isEmpty()}">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            <div class="gc-card p-4 mb-4">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th style="width: 150px;">Quantity</th>
+                            <th>Total</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${cart.items}">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img th:src="@{${item.product.imageUrl}}" th:alt="${item.product.name}"
+                                         style="width: 56px; height: 56px; object-fit: contain;" class="rounded bg-purple-soft p-1">
+                                    <div>
+                                        <a th:href="@{/products/{id}(id=${item.product.id})}"
+                                           class="fw-bold text-dark text-decoration-none d-block"
+                                           th:text="${item.product.name}">Product</a>
+                                        <small class="badge bg-purple-soft" th:text="${item.product.category.name}">Cat</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>₹<span th:text="${#numbers.formatDecimal(item.product.price, 1, 2)}">999</span></td>
+                            <td>
+                                <form th:action="@{/cart/update}" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="itemId" th:value="${item.id}">
+                                    <input type="number" name="quantity" th:value="${item.quantity}" min="1"
+                                           th:max="${item.product.stockQuantity}" class="form-control form-control-sm">
+                                    <button type="submit" class="btn btn-outline-purple btn-sm" title="Update">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="fw-bold text-purple">₹<span th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)}">999</span></td>
+                            <td>
+                                <form th:action="@{/cart/remove}" method="post">
+                                    <input type="hidden" name="itemId" th:value="${item.id}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Smart Discount Comparison Recommendation Inside Cart -->
+            <div class="gc-card p-4" th:if="${!comparison.eligibleCoupons.isEmpty()}">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-magic text-purple me-2"></i>Eligible Coupons for Your Cart</h5>
+                    <a th:href="@{/coupons/compare}" class="small text-purple fw-semibold text-decoration-none">Full Comparison Table &rarr;</a>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6" th:each="ev : ${comparison.eligibleCoupons}">
+                        <div class="p-3 h-100 rounded-3"
+                             th:classappend="${ev.bestRecommended} ? 'coupon-ticket-best' : 'coupon-ticket'">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="coupon-code-pill" th:text="${ev.coupon.code}">MEGA20</span>
+                                <span th:if="${ev.bestRecommended}" class="badge bg-success"><i class="bi bi-award-fill me-1"></i>BEST DEAL</span>
+                            </div>
+                            <div class="fw-bold text-dark" th:text="${ev.coupon.name}">Name</div>
+                            <div class="text-success fw-bold my-1">
+                                You Save: ₹<span th:text="${#numbers.formatDecimal(ev.discountAmount, 1, 2)}">400</span>
+                            </div>
+                            <small class="text-muted d-block mb-2">
+                                Final Price: ₹<span th:text="${#numbers.formatDecimal(ev.finalAmount, 1, 2)}">1600</span>
+                            </small>
+                            <form th:action="@{/cart/apply-coupon}" method="post">
+                                <input type="hidden" name="couponCode" th:value="${ev.coupon.code}">
+                                <button type="submit" class="btn btn-sm w-100"
+                                        th:classappend="${ev.bestRecommended} ? 'btn-purple' : 'btn-outline-purple'"
+                                        th:text="${appliedEval != null and appliedEval.coupon != null and appliedEval.coupon.id == ev.coupon.id} ? 'Applied ✓' : 'Apply This Coupon'">
+                                    Apply
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary & Coupon Application -->
+        <div class="col-lg-4">
+            <div class="gc-card p-4 sticky-top" style="top: 85px;">
+                <h5 class="fw-bold mb-3">Order Summary</h5>
+
+                <!-- Manual Coupon Input with Live Check + Apply -->
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Have a Coupon Code?</label>
+                    <form th:action="@{/cart/apply-coupon}" method="post" class="input-group">
+                        <input type="text" id="cartCouponInput" name="couponCode"
+                               th:value="${appliedEval != null and appliedEval.coupon != null ? appliedEval.coupon.code : ''}"
+                               class="form-control text-uppercase" placeholder="Enter code (e.g. MEGA20)">
+                        <button type="button" class="btn btn-outline-purple"
+                                onclick="previewCouponValidation('cartCouponInput', 'couponLiveResult')">Check</button>
+                        <button type="submit" class="btn btn-purple">Apply</button>
+                    </form>
+                    <div id="couponLiveResult"></div>
+                </div>
+
+                <!-- Applied Coupon Badge -->
+                <div th:if="${appliedEval != null and appliedEval.valid}"
+                     class="alert alert-success py-2 px-3 d-flex justify-content-between align-items-center">
+                    <div class="small">
+                        <strong><i class="bi bi-tag-fill me-1"></i><span th:text="${appliedEval.coupon.code}">CODE</span></strong> applied!
+                    </div>
+                    <form th:action="@{/cart/remove-coupon}" method="post">
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">Remove</button>
+                    </form>
+                </div>
+
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Original Subtotal</span>
+                    <span class="fw-semibold">₹<span th:text="${#numbers.formatDecimal(cart.subtotal, 1, 2)}">2000.00</span></span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 text-success">
+                    <span>Coupon Discount</span>
+                    <span class="fw-bold">-₹<span th:text="${appliedEval != null and appliedEval.valid ? #numbers.formatDecimal(appliedEval.discountAmount, 1, 2) : '0.00'}">0.00</span></span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fs-5 fw-bold">Final Amount</span>
+                    <span class="fs-4 fw-bold text-purple">₹<span th:text="${#numbers.formatDecimal(finalTotal, 1, 2)}">2000.00</span></span>
+                </div>
+
+                <div th:if="${appliedEval != null and appliedEval.valid}" class="bg-purple-soft rounded-3 p-2 text-center small fw-semibold text-purple mb-3">
+                    <i class="bi bi-piggy-bank-fill me-1"></i>
+                    Total Savings on this order: ₹<span th:text="${#numbers.formatDecimal(appliedEval.discountAmount, 1, 2)}">400.00</span>!
+                </div>
+
+                <a th:href="@{/checkout}" class="btn btn-purple btn-lg w-100">
+                    Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
